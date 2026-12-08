@@ -186,32 +186,35 @@ def parse_scan_text(text: str) -> list[WifiNetwork]:
 def scan_system_wifi() -> list[WifiNetwork]:
     """Query the local Wi-Fi adapter cleanly, returning empty list if unavailable."""
     system = platform.system()
-    if system == "Windows":
-        proc = subprocess.run(
-            ["netsh", "wlan", "show", "networks", "mode=bssid"],
-            capture_output=True,
-            text=True,
-            timeout=8,
-            check=False,
-        )
-        return parse_netsh_wlan_output(proc.stdout)
-    if system == "Linux":
-        proc = subprocess.run(
-            [
-                "nmcli",
-                "-t",
-                "-f",
-                "SSID,BSSID,CHAN,SIGNAL,SECURITY",
-                "dev",
-                "wifi",
-                "list",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=8,
-            check=False,
-        )
-        return parse_nmcli_output(proc.stdout)
+    try:
+        if system == "Windows":
+            proc = subprocess.run(
+                ["netsh", "wlan", "show", "networks", "mode=bssid"],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                check=False,
+            )
+            return parse_netsh_wlan_output(proc.stdout)
+        if system == "Linux":
+            proc = subprocess.run(
+                [
+                    "nmcli",
+                    "-t",
+                    "-f",
+                    "SSID,BSSID,CHAN,SIGNAL,SECURITY",
+                    "dev",
+                    "wifi",
+                    "list",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                check=False,
+            )
+            return parse_nmcli_output(proc.stdout)
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return []
     return []
 
 
